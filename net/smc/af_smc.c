@@ -480,8 +480,8 @@ static void smc_sock_init_passive(struct sock *par, struct sock *sk)
 	smc_sock_init_common(sk);
 	smc_sk(sk)->listen_smc = parent;
 	/* restore the smc_sk_sndbuf before handshake */
-	smc_sk(sk)->smc_sk_sndbuf = READ_ONCE(sock_net(sk)->smc.sysctl_wmem);
-
+	if (smc_sock_is_inet_sock(sk))
+		smc_sk(sk)->smc_sk_sndbuf = READ_ONCE(sk->sk_sndbuf);
 	smc_sock_clone_negotiator_ops(par, sk);
 
 	clcsk = smc_sock_is_inet_sock(sk) ? sk : smc_sk(sk)->clcsock->sk;
@@ -595,6 +595,11 @@ out:
 			     (1UL << SOCK_FILTER_LOCKED) | \
 			     (1UL << SOCK_TSTAMP_NEW))
 
+#define SK_FLAGS_CLC_TO_SMC ((1UL << SOCK_URGINLINE) | \
+			     (1UL << SOCK_KEEPOPEN) | \
+			     (1UL << SOCK_LINGER) | \
+			     (1UL << SOCK_DBG))
+
 /* if set, use value set by setsockopt() - else use IPv4 or SMC sysctl value */
 static void smc_adjust_sock_bufsizes(struct sock *nsk, struct sock *osk,
 				     unsigned long mask)
@@ -628,7 +633,8 @@ static void smc_copy_sock_settings(struct sock *nsk, struct sock *osk,
 				   unsigned long mask)
 {
 	/* no need for inet smc */
-	if (smc_sock_is_inet_sock(nsk))
+	if (((mask == SK_FLAGS_SMC_TO_CLC) && smc_sock_is_inet_sock(osk)) ||
+	    ((mask == SK_FLAGS_CLC_TO_SMC) && smc_sock_is_inet_sock(nsk)))
 		return;
 
 	/* options we don't get control via setsockopt for */
@@ -652,10 +658,6 @@ static void smc_copy_sock_settings_to_clc(struct smc_sock *smc)
 	smc_copy_sock_settings(smc->clcsock->sk, &smc->sk, SK_FLAGS_SMC_TO_CLC);
 }
 
-#define SK_FLAGS_CLC_TO_SMC ((1UL << SOCK_URGINLINE) | \
-			     (1UL << SOCK_KEEPOPEN) | \
-			     (1UL << SOCK_LINGER) | \
-			     (1UL << SOCK_DBG))
 /* copy only settings and flags relevant for smc from clc to smc socket */
 static void smc_copy_sock_settings_to_smc(struct smc_sock *smc)
 {

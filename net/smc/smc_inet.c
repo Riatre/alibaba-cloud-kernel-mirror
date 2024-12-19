@@ -415,12 +415,21 @@ static int smc_inet_clcsock_release(struct socket *sock)
 static int smc_inet_clcsock_getname(struct socket *sock, struct sockaddr *addr,
 				    int peer)
 {
-	return sock->sk->sk_family == PF_INET ? inet_getname(sock, addr, peer) :
+	struct smc_sock *smc = smc_sk(sock->sk);
+	int err;
+
+	release_sock(sock->sk);
+	err = sock->sk->sk_family == PF_INET ? inet_getname(sock, addr, peer) :
 #if IS_ENABLED(CONFIG_IPV6)
 		inet6_getname(sock, addr, peer);
 #else
 		-EINVAL;
 #endif
+	/* since we release sock before, there might be state changed */
+	lock_sock(sock->sk);
+	if (smc_sk_state(&smc->sk) != SMC_INIT)
+		err = -ENOTCONN;
+	return err;
 }
 
 static __poll_t smc_inet_clcsock_poll(struct file *file, struct socket *sock,

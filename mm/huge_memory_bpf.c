@@ -209,7 +209,7 @@ static int bpf_thp_init_member(const struct btf_type *t,
 	return 0;
 }
 
-static int bpf_thp_reg_gloabl(void *kdata, struct bpf_link *link)
+static int bpf_thp_reg_gloabl(void *kdata)
 {
 	struct bpf_thp_ops *ops = kdata;
 
@@ -239,7 +239,7 @@ static int bpf_thp_reg(void *kdata)
 
 	/* Fallback to global mode if pid is not set. */
 	if (!pid)
-		return bpf_thp_reg_gloabl(kdata, link);
+		return bpf_thp_reg_gloabl(kdata);
 
 	p = find_get_task_by_vpid(pid);
 	if (!p)
@@ -278,7 +278,7 @@ out:
 	return err;
 }
 
-static void bpf_thp_unreg_global(void *kdata, struct bpf_link *link)
+static void bpf_thp_unreg_global(void *kdata)
 {
 	struct bpf_thp_ops *bpf_thp;
 
@@ -303,7 +303,7 @@ static void bpf_thp_unreg(void *kdata)
 	struct list_head *pos, *n;
 
 	if (!bpf_thp->pid)
-		return bpf_thp_unreg_global(kdata, link);
+		return bpf_thp_unreg_global(kdata);
 
 	spin_lock(&thp_ops_lock);
 	list_for_each_safe(pos, n, &bpf_thp->mm_list) {
@@ -317,7 +317,7 @@ static void bpf_thp_unreg(void *kdata)
 	synchronize_rcu();
 }
 
-static int bpf_thp_update_global(void *kdata, void *old_kdata, struct bpf_link *link)
+static int bpf_thp_update_global(void *kdata, void *old_kdata)
 {
 	struct bpf_thp_ops *old_bpf_thp = old_kdata;
 	struct bpf_thp_ops *bpf_thp = kdata;
@@ -356,7 +356,7 @@ static int bpf_thp_update(void *kdata, void *old_kdata)
 		return -EINVAL;
 
 	if (!old_bpf_thp->pid)
-		return bpf_thp_update_global(kdata, old_kdata, link);
+		return bpf_thp_update_global(kdata, old_kdata);
 
 	INIT_LIST_HEAD(&bpf_thp->mm_list);
 

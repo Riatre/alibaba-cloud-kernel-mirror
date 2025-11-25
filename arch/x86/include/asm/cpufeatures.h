@@ -13,7 +13,7 @@
 /*
  * Defines x86 CPU feature bits
  */
-#define NCAPINTS			23	   /* N 32-bit words worth of info */
+#define NCAPINTS			24	   /* N 32-bit words worth of info */
 #define NBUGINTS			2	   /* N 32-bit bug flags */
 
 /*
@@ -486,10 +486,6 @@
 #define X86_FEATURE_IBPB_BRTYPE		(20*32+28) /* "" MSR_PRED_CMD[IBPB] flushes all branch type predictions */
 #define X86_FEATURE_SRSO_NO		(20*32+29) /* "" CPU is not affected by SRSO */
 
-/* HYGON-defined CPU features, CPUID level 0x8c860000:0 (EDX), word 22 */
-#define X86_FEATURE_HYGON_CIS_SM3	(22*32 + 1) /* "sm3" SM3 instructions */
-#define X86_FEATURE_HYGON_CIS_SM4	(22*32 + 2) /* "sm4" SM4 instructions */
-
 /*
  * Extended auxiliary flags: Linux defined - for features scattered in various
  * CPUID levels like 0x80000022, etc and Linux defined features.
@@ -509,6 +505,13 @@
 #define X86_FEATURE_ABMC		(21*32+ 6) /* "" Assignable Bandwidth Monitoring Counters */
 #define X86_FEATURE_AMD_FAST_CPPC	(21*32 + 5) /* Fast CPPC */
 #define X86_FEATURE_AMD_WORKLOAD_CLASS	(21*32 + 7) /* Workload Classification */
+
+/* HYGON-defined CPU features, CPUID level 0x8c860000:0 (EDX), word 22 */
+#define X86_FEATURE_HYGON_CIS_SM3	(22*32 + 1) /* "sm3" SM3 instructions */
+#define X86_FEATURE_HYGON_CIS_SM4	(22*32 + 2) /* "sm4" SM4 instructions */
+
+/* Zhaoxin/Centaur-defined CPU features, CPUID level 0xC0000006, word 23 */
+#define X86_FEATURE_PAUSEOPT		(23*32 + 0) /* ZHAOXIN PAUSEOPT */
 
 /*
  * BUG word(s)

@@ -621,6 +621,14 @@ anon_fault_fallback
 	a huge page and instead falls back to using huge pages with
 	lower orders or small pages.
 
+collapse_alloc
+	is incremented every time a huge page is successfully allocated for a
+	khugepaged collapse.
+
+collapse_alloc_failed
+	is incremented every time a huge page allocation fails during a
+	khugepaged collapse.
+
 anon_fault_fallback_charge
 	is incremented if a page fault fails to charge a huge page and
 	instead falls back to using huge pages with lower orders or

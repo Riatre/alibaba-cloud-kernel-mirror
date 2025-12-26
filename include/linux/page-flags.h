@@ -204,9 +204,9 @@ enum pageflags {
 #endif
 #ifdef CONFIG_PSWIOTLB
 	/* check if pswiotlb is sync already */
-	PG_pswiotlbsync = __NR_PAGEFLAGS + 1,
+	PG_pswiotlbsync = PG_mappedtodisk,
 	/* check if the page is used for pswiotlb */
-	PG_pswiotlb,
+	PG_pswiotlb = PG_dropbehind,
 #endif
 };
 

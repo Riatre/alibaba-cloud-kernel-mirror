@@ -26,7 +26,7 @@ obj-y			+= bugs.o
 obj-y			+= aperfmperf.o
 obj-y			+= cpuid-deps.o
 obj-y			+= umwait.o
-obj-$(CONFIG_CPU_SUP_ZHAOXIN)	+= zxpause.o
+obj-y			+= pauseopt.o
 
 obj-$(CONFIG_PROC_FS)	+= proc.o
 obj-y += capflags.o powerflags.o

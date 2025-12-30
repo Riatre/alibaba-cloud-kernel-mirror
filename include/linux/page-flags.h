@@ -202,6 +202,12 @@ enum pageflags {
 	/* For self-hosted memmap pages */
 	PG_vmemmap_self_hosted = PG_owner_priv_1,
 #endif
+#ifdef CONFIG_PSWIOTLB
+	/* check if pswiotlb is sync already */
+	PG_pswiotlbsync = PG_mappedtodisk,
+	/* check if the page is used for pswiotlb */
+	PG_pswiotlb = PG_dropbehind,
+#endif
 };
 
 #ifndef __GENERATING_BOUNDS_H

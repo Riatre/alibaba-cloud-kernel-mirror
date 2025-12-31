@@ -4296,6 +4296,14 @@ int smc_inet_shutdown(struct socket *sock, int how)
 	if (smc_inet_sock_try_disable_smc(sk, SMC_NEGOTIATION_ABORT_FLAG))
 		return 0;
 
+	/*
+	 * The issue is that in the merged sock version, to send TCP packets, we need to
+	 * repeatedly acquire and release locks during the connection establishment,
+	 * which is not a problem in higher version Linux kernels, but currently not feasible.
+	 */
+	if (smc->connect_nonblock && cancel_work_sync(&smc->connect_work))
+		sock_put(&smc->sk); /* sock_hold for passive closing */
+
 	/* executing the corresponding semantics if can not be fallback */
 	lock_sock(sk);
 	switch (how) {

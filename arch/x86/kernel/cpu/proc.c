@@ -10,6 +10,7 @@
 
 #ifdef CONFIG_X86_VMX_FEATURE_NAMES
 extern const char * const x86_vmx_flags[NVMXINTS*32];
+extern const char * const x86_vmx_zx_tertiary_flags[NVMX_ZX_TERTIARY_INTS*32];
 #endif
 
 /*
@@ -138,11 +139,18 @@ static int show_cpuinfo(struct seq_file *m, void *v)
 
 #ifdef CONFIG_X86_VMX_FEATURE_NAMES
 	if (cpu_has(c, X86_FEATURE_VMX) && c->vmx_capability[0]) {
+		struct extra_zx_cpuinfo_x86 *zx = &extra_zx_cpu_data(cpu);
+
 		seq_puts(m, "\nvmx flags\t:");
 		for (i = 0; i < 32*NVMXINTS; i++) {
 			if (test_bit(i, (unsigned long *)c->vmx_capability) &&
 			    x86_vmx_flags[i] != NULL)
 				seq_printf(m, " %s", x86_vmx_flags[i]);
+		}
+		for (i = 0; i < 32*NVMX_ZX_TERTIARY_INTS; i++) {
+			if (test_bit(i, zx->vmx_tertiary_capability) &&
+			    x86_vmx_zx_tertiary_flags[i] != NULL)
+				seq_printf(m, " %s", x86_vmx_zx_tertiary_flags[i]);
 		}
 	}
 #endif
